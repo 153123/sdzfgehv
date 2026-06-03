@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精选作品 - 张悦的个人作品集</title>
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --accent: #e74c3c;
+            --gold: #d4a843;
+            --rose: #e91e63;
+            --purple: #7c4dff;
+            --blue: #448aff;
+            --cyan: #00e5ff;
+            --bg-card: rgba(255, 255, 255, 0.06);
+            --glass: rgba(255, 255, 255, 0.08);
+            --shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+            --radius: 20px;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            color: #fff;
+            background: #0f0f1a;
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        /* 动态星空背景 */
+        body::before {
+            content: '';
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(124, 77, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(233, 30, 99, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(0, 229, 255, 0.04) 0%, transparent 50%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* 粒子画布 */
+        #particles-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+        /* ========== 导航栏 ========== */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(15, 15, 26, 0.85); backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 0 20px;
+        }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; height: 70px; }
+        .logo {
+            font-size: 1.5rem; font-weight: bold;
+            background: linear-gradient(135deg, var(--gold), var(--rose));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; text-decoration: none;
+            position: relative;
+        }
+        .logo::before {
+            content: ''; position: absolute; left: -28px; top: 50%; transform: translateY(-50%);
+            width: 18px; height: 18px;
+            background: linear-gradient(135deg, var(--gold), var(--rose));
+            border-radius: 50%; opacity: 0.8;
+        }
+        .nav-links { display: flex; list-style: none; gap: 40px; }
+        .nav-links a {
+            text-decoration: none; color: rgba(255,255,255,0.7); font-size: 1rem; font-weight: 500;
+            padding: 8px 16px; border-radius: 8px; transition: all 0.3s ease; position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px;
+            background: linear-gradient(90deg, var(--gold), var(--rose));
+            transition: all 0.3s ease; transform: translateX(-50%);
+        }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 80%; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; }
+        .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 5px; }
+        .hamburger span { display: block; width: 25px; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s ease; }
+
+        .main-content { padding-top: 90px; min-height: calc(100vh - 60px); position: relative; z-index: 1; }
+
+        /* ========== 页面标题 ========== */
+        .page-header {
+            text-align: center; padding: 60px 0 40px; position: relative;
+        }
+        .page-title {
+            font-size: 3.5rem; font-weight: 800; letter-spacing: 4px;
+            background: linear-gradient(135deg, #fff 30%, var(--gold) 60%, var(--rose) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; position: relative;
+        }
+        .page-subtitle {
+            color: rgba(255,255,255,0.5); font-size: 1.1rem; margin-top: 15px;
+            letter-spacing: 6px; text-transform: uppercase;
+        }
+        .page-title-decoration {
+            display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 25px;
+        }
+        .page-title-decoration .line {
+            width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold));
+        }
+        .page-title-decoration .line:last-child {
+            background: linear-gradient(90deg, var(--gold), transparent);
+        }
+        .page-title-decoration .diamond {
+            width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg);
+        }
+
+        /* ========== Works 滤镜标签 ========== */
+        .filter-bar {
+            display: flex; justify-content: center; gap: 15px; margin-bottom: 50px; flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 10px 28px; border: 1px solid rgba(255,255,255,0.1); border-radius: 30px;
+            background: transparent; color: rgba(255,255,255,0.6); font-size: 0.9rem;
+            cursor: pointer; transition: all 0.3s ease; font-family: inherit;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            border-color: var(--gold); color: #fff;
+            background: linear-gradient(135deg, rgba(212,168,67,0.15), rgba(233,30,99,0.15));
+            box-shadow: 0 0 30px rgba(212,168,67,0.1);
+        }
+
+        /* ========== 作品网格 ========== */
+        .works-grid {
+            display: grid; grid-template-columns: 1fr; gap: 60px;
+            perspective: 1500px;
+        }
+
+        /* ========== 单个作品卡片（豪华版） ========== */
+        .work-item {
+            display: flex; gap: 0; position: relative;
+            background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+            border-radius: var(--radius);
+            border: 1px solid rgba(255,255,255,0.06);
+            overflow: hidden;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+        }
+
+        .work-item::before {
+            content: ''; position: absolute; top: -1px; left: -1px; right: -1px; bottom: -1px;
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, rgba(212,168,67,0.3), transparent 30%, transparent 70%, rgba(233,30,99,0.3));
+            z-index: -1; opacity: 0; transition: opacity 0.6s ease;
+        }
+
+        .work-item:hover::before { opacity: 1; }
+        .work-item:hover { transform: translateY(-8px) scale(1.01); }
+
+        /* 编号装饰 */
+        .work-number {
+            position: absolute; top: 20px; right: 30px;
+            font-size: 6rem; font-weight: 900;
+            background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1; pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 内容区 */
+        .work-content {
+            flex: 1; padding: 50px 45px; position: relative; z-index: 1;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+
+        .work-tag {
+            display: inline-block; padding: 4px 14px; font-size: 0.75rem; letter-spacing: 2px;
+            border-radius: 20px; margin-bottom: 18px; width: fit-content;
+        }
+        .work-tag.app { background: rgba(68, 138, 255, 0.15); color: var(--blue); border: 1px solid rgba(68, 138, 255, 0.3); }
+        .work-tag.brand { background: rgba(124, 77, 255, 0.15); color: var(--purple); border: 1px solid rgba(124, 77, 255, 0.3); }
+
+        .work-content h3 {
+            font-size: 1.8rem; font-weight: 700; margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 40%, var(--gold) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; line-height: 1.3;
+        }
+
+        .work-desc {
+            color: rgba(255,255,255,0.65); font-size: 1rem; line-height: 1.8;
+            margin-bottom: 28px; text-align: justify;
+        }
+
+        .work-desc strong { color: var(--gold); }
+
+        /* 项目指标 */
+        .work-metrics {
+            display: flex; gap: 30px; margin-bottom: 25px;
+        }
+        .metric-item { text-align: center; }
+        .metric-value {
+            font-size: 1.2rem; font-weight: 700;
+            background: linear-gradient(135deg, var(--gold), var(--rose));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .metric-label { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 1px; }
+
+        /* 进度条 */
+        .progress-bar-container { margin-bottom: 28px; }
+        .progress-header { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px; }
+        .progress-header span:first-child { color: rgba(255,255,255,0.6); }
+        .progress-header span:last-child { color: var(--gold); }
+        .progress-track {
+            width: 100%; height: 4px; background: rgba(255,255,255,0.08);
+            border-radius: 2px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; border-radius: 2px; width: 0%;
+            background: linear-gradient(90deg, var(--gold), var(--rose));
+            transition: width 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* 按钮组 */
+        .work-actions { display: flex; gap: 12px; }
+        .btn-outline {
+            padding: 10px 24px; border: 1px solid rgba(255,255,255,0.2); border-radius: 25px;
+            background: transparent; color: rgba(255,255,255,0.7); font-size: 0.85rem;
+            cursor: pointer; transition: all 0.3s ease; font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-outline:hover {
+            border-color: var(--gold); color: #fff;
+            background: rgba(212,168,67,0.1); box-shadow: 0 0 25px rgba(212,168,67,0.1);
+        }
+        .btn-full {
+            padding: 10px 28px; border: none; border-radius: 25px; font-size: 0.85rem;
+            cursor: pointer; transition: all 0.3s ease; font-family: inherit; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 6px;
+            background: linear-gradient(135deg, var(--gold), var(--rose));
+            color: #fff; box-shadow: 0 4px 20px rgba(212,168,67,0.25);
+        }
+        .btn-full:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(212,168,67,0.35); }
+
+        /* ========== 作品图片区 ========== */
+        .work-image-wrapper {
+            width: 420px; min-height: 400px; flex-shrink: 0;
+            position: relative; overflow: hidden;
+        }
+
+        .work-image {
+            width: 100%; height: 100%; position: absolute; top: 0; left: 0;
+            overflow: hidden;
+        }
+
+        .work-image img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .work-item:hover .work-image img { transform: scale(1.08); }
+
+        /* 图片遮罩效果 */
+        .work-image::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, rgba(15,15,26,0.6) 0%, transparent 40%);
+        }
+
+        /* 图片悬浮标签 */
+        .image-badge {
+            position: absolute; bottom: 20px; right: 20px;
+            padding: 8px 16px; border-radius: 20px;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(10px);
+            color: rgba(255,255,255,0.6); font-size: 0.75rem; letter-spacing: 1px;
+            z-index: 2; display: flex; align-items: center; gap: 6px;
+            cursor: pointer; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .image-badge:hover { color: #fff; border-color: var(--gold); }
+
+        /* ========== 图片放大查看 ========== */
+        .lightbox {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 9999;
+            align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .lightbox.active { display: flex; opacity: 1; }
+        .lightbox-content { max-width: 85vw; max-height: 85vh; position: relative; }
+        .lightbox-content img {
+            max-width: 100%; max-height: 80vh; border-radius: 12px;
+            box-shadow: 0 0 80px rgba(255,255,255,0.05);
+            transition: transform 0.3s ease;
+        }
+        .lightbox-close {
+            position: absolute; top: -45px; right: 0;
+            width: 40px; height: 40px; background: rgba(255,255,255,0.1);
+            border: none; border-radius: 50%; color: #fff; font-size: 1.3rem;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .lightbox-close:hover { background: var(--rose); transform: rotate(90deg); }
+        .lightbox-zoom {
+            position: absolute; bottom: -50px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 10px;
+        }
+        .lightbox-zoom button {
+            width: 40px; height: 40px; background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 8px;
+            color: #fff; font-size: 1.1rem; cursor: pointer; transition: all 0.3s ease;
+        }
+        .lightbox-zoom button:hover { background: var(--gold); border-color: var(--gold); }
+
+        /* ========== 页脚 ========== */
+        .footer {
+            text-align: center; padding: 30px 20px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.9rem; color: rgba(255,255,255,0.3); margin-top: 60px;
+        }
+
+        /* ========== 动画 ========== */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .fade-in { animation: fadeInUp 0.8s ease forwards; }
+        .fade-scale { animation: fadeInScale 0.6s ease forwards; }
+        .delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .delay-3 { animation-delay: 0.3s; opacity: 0; }
+        .delay-4 { animation-delay: 0.4s; opacity: 0; }
+
+        /* ========== 响应式 ========== */
+        @media screen and (max-width: 1024px) {
+            .work-item { flex-direction: column-reverse; }
+            .work-image-wrapper { width: 100%; height: 320px; position: relative; }
+            .work-image::after { background: linear-gradient(0deg, rgba(15,15,26,0.6) 0%, transparent 40%); }
+            .work-content { padding: 35px 30px; }
+            .work-number { font-size: 4rem; right: 20px; top: 10px; }
+        }
+        @media screen and (max-width: 768px) {
+            .nav-links {
+                position: fixed; top: 70px; left: 0; right: 0;
+                background: rgba(15,15,26,0.98); backdrop-filter: blur(20px);
+                flex-direction: column; align-items: center; padding: 20px 0; gap: 0;
+                transform: translateY(-150%); transition: transform 0.3s ease;
+                border-bottom: 1px solid rgba(255,255,255,0.06);
+            }
+            .nav-links.active { transform: translateY(0); }
+            .nav-links li { width: 100%; text-align: center; }
+            .nav-links a { display: block; padding: 15px; border-radius: 0; }
+            .hamburger { display: flex; }
+            .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+            .hamburger.active span:nth-child(2) { opacity: 0; }
+            .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+
+            .page-title { font-size: 2.2rem; }
+            .page-subtitle { font-size: 0.85rem; letter-spacing: 4px; }
+            .work-content h3 { font-size: 1.3rem; }
+            .work-desc { font-size: 0.9rem; }
+            .work-metrics { gap: 20px; }
+            .work-image-wrapper { height: 260px; }
+            .work-number { display: none; }
+        }
+        @media screen and (max-width: 480px) {
+            .page-title { font-size: 1.8rem; }
+            .work-content { padding: 25px 20px; }
+            .work-image-wrapper { height: 200px; }
+            .work-actions { flex-direction: column; }
+            .btn-full, .btn-outline { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子画布 -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="首页.html" class="logo">张悦</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="首页.html">首页</a></li>
+                <li><a href="关于我.html">关于我</a></li>
+                <li><a href="精选作品.html" class="active">精选作品</a></li>
+                <li><a href="我的思考笔记.html">我的思考笔记</a></li>
+                <li><a href="联系我.html">联系我</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- 页面标题 -->
+            <div class="page-header fade-in">
+                <h1 class="page-title">精选作品</h1>
+                <p class="page-subtitle">Design Portfolio</p>
+                <div class="page-title-decoration">
+                    <span class="line"></span>
+                    <span class="diamond"></span>
+                    <span class="line"></span>
+                </div>
+            </div>
+
+            <!-- 滤镜标签 -->
+            <div class="filter-bar fade-in delay-1">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="app">APP设计</button>
+                <button class="filter-btn" data-filter="brand">品牌设计</button>
+            </div>
+
+            <!-- 作品列表 -->
+            <div class="works-grid">
+                <!-- 作品1：智能健康管理APP -->
+                <div class="work-item fade-scale delay-2" data-category="app">
+                    <div class="work-content">
+                        <span class="work-tag app">APP DESIGN</span>
+                        <h3>Health+ 智能健康管理</h3>
+                        <p class="work-desc">
+                            <strong>亮点：</strong>极简视觉 + 动态数据可视化，搭配"健康伙伴"IP微交互，
+                            提升用户操作直觉与情感连接，日均使用时长提升 <strong>35%</strong>。
+                        </p>
+                        <div class="work-metrics">
+                            <div class="metric-item">
+                                <div class="metric-value">35%</div>
+                                <div class="metric-label">使用时长</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-value">92</div>
+                                <div class="metric-label">用户体验分</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-value">🥈</div>
+                                <div class="metric-label">设计大赛银奖</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-header">
+                                <span>项目完成度</span>
+                                <span>95%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" data-width="95"></div>
+                            </div>
+                        </div>
+                        <div class="work-actions">
+                            <button class="btn-full" onclick="openLightbox('./img/智能健康管理.jpg')">🔍 查看大图</button>
+                            <button class="btn-outline">📋 案例详情</button>
+                        </div>
+                    </div>
+                    <div class="work-image-wrapper">
+                        <div class="work-image">
+                            <img src="./img/智能健康管理.jpg" alt="智能健康管理APP">
+                        </div>
+                        <div class="image-badge" onclick="openLightbox('./img/智能健康管理.jpg')">
+                            🔍 点击放大
+                        </div>
+                    </div>
+                    <div class="work-number">01</div>
+                </div>
+
+                <!-- 作品2：竹韵新生 -->
+                <div class="work-item fade-scale delay-3" data-category="brand">
+                    <div class="work-content">
+                        <span class="work-tag brand">BRAND DESIGN</span>
+                        <h3>竹韵新生 · 传统竹编品牌重塑</h3>
+                        <p class="work-desc">
+                            <strong>亮点：</strong>提取竹编结构做核心视觉符号，结合环保模块化包装与年轻化色彩，
+                            适配现代审美与实用需求，首月销售额突破 <strong>50万元</strong>。
+                        </p>
+                        <div class="work-metrics">
+                            <div class="metric-item">
+                                <div class="metric-value">50万+</div>
+                                <div class="metric-label">首月销售额</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-value">3000+</div>
+                                <div class="metric-label">限量套装</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-value">⭐</div>
+                                <div class="metric-label">市场口碑</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-header">
+                                <span>项目完成度</span>
+                                <span>100%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" data-width="100"></div>
+                            </div>
+                        </div>
+                        <div class="work-actions">
+                            <button class="btn-full" onclick="openLightbox('./img/竹韵新生.jpg')">🔍 查看大图</button>
+                            <button class="btn-outline">📋 案例详情</button>
+                        </div>
+                    </div>
+                    <div class="work-image-wrapper">
+                        <div class="work-image">
+                            <img src="./img/竹韵新生.jpg" alt="竹韵新生">
+                        </div>
+                        <div class="image-badge" onclick="openLightbox('./img/竹韵新生.jpg')">
+                            🔍 点击放大
+                        </div>
+                    </div>
+                    <div class="work-number">02</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 图片放大 -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-content">
+            <button class="lightbox-close" onclick="closeLightbox()">×</button>
+            <img src="" alt="" id="lightboxImg">
+            <div class="lightbox-zoom">
+                <button onclick="zoomImg(0.2)">+</button>
+                <button onclick="zoomImg(-0.2)">−</button>
+                <button onclick="resetZoom()">⟳</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">&copy; 2026 张悦 · 视觉传达交互设计 | 山东文化艺术职业学院 · 作品集</footer>
+
+    <script>
+        // 汉堡菜单
+        document.getElementById('hamburger').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+
+        // ===== 粒子动画 =====
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = document.body.scrollHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.speedY = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+
+            // 连线
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(255,255,255,${0.06 * (1 - dist / 120)})`;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ===== 进度条动画（IntersectionObserver） =====
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const fill = entry.target;
+                    fill.style.width = fill.dataset.width + '%';
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.progress-fill').forEach(el => observer.observe(el));
+
+        // ===== 图片放大 =====
+        let zoomLevel = 1;
+        function openLightbox(src) {
+            const lb = document.getElementById('lightbox');
+            document.getElementById('lightboxImg').src = src;
+            lb.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            zoomLevel = 1; resetZoom();
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        function zoomImg(delta) {
+            zoomLevel = Math.max(0.5, Math.min(3, zoomLevel + delta));
+            document.getElementById('lightboxImg').style.transform = `scale(${zoomLevel})`;
+        }
+        function resetZoom() { zoomLevel = 1; document.getElementById('lightboxImg').style.transform = 'scale(1)'; }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+        document.getElementById('lightbox').addEventListener('click', function(e) { if (e.target === this) closeLightbox(); });
+
+        // ===== 滤镜功能 =====
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const filter = this.dataset.filter;
+                document.querySelectorAll('.work-item').forEach(item => {
+                    if (filter === 'all' || item.dataset.category === filter) {
+                        item.style.display = 'flex';
+                        item.style.animation = 'none';
+                        setTimeout(() => item.style.animation = 'fadeInUp 0.6s ease forwards', 10);
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

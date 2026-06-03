@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我 - 张悦的个人作品集</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --bg-overlay: rgba(255, 255, 255, 0.92);
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --max-width: 1200px;
+            --border-radius: 16px;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            line-height: 1.6; color: var(--text-dark);
+            background-image: url("./img/背景图片.jpg");
+            background-repeat: no-repeat; background-size: cover;
+            background-attachment: fixed; background-position: center;
+            min-height: 100vh; overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(102,126,234,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(118,75,162,0.1) 0%, transparent 50%);
+            pointer-events: none; z-index: 0;
+        }
+        .container { max-width: var(--max-width); margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+        /* 导航栏 */
+        .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); box-shadow: 0 2px 20px rgba(0,0,0,0.08); padding: 0 20px; }
+        .nav-container { max-width: var(--max-width); margin: 0 auto; display: flex; justify-content: space-between; align-items: center; height: 70px; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary-color); text-decoration: none; position: relative; }
+        .logo::before { content: ''; position: absolute; left: -30px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; background: var(--gradient-1); border-radius: 50%; opacity: 0.8; }
+        .nav-links { display: flex; list-style: none; gap: 40px; }
+        .nav-links a { text-decoration: none; color: var(--text-dark); font-size: 1rem; font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: var(--transition); position: relative; }
+        .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px; background: var(--accent-color); transition: var(--transition); transform: translateX(-50%); }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 80%; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent-color); }
+        .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 5px; }
+        .hamburger span { display: block; width: 25px; height: 3px; background: var(--primary-color); border-radius: 3px; transition: var(--transition); }
+
+        .main-content { padding-top: 90px; min-height: calc(100vh - 60px); position: relative; z-index: 1; }
+        .page-title { text-align: center; font-size: 2.5rem; margin-bottom: 40px; color: var(--primary-color); position: relative; padding-bottom: 15px; }
+        .page-title::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 60px; height: 4px; background: var(--accent-color); border-radius: 2px; }
+
+        /* 关于我页面 */
+        .about-section { display: flex; gap: 50px; align-items: flex-start; }
+        .about-text { flex: 1; }
+        .about-text h3 { font-size: 1.5rem; margin: 25px 0 15px; color: var(--primary-color); padding-left: 15px; border-left: 4px solid var(--accent-color); }
+        .about-text p { font-size: 1.1rem; line-height: 1.8; color: var(--text-light); text-align: justify; }
+        .about-text ol { padding-left: 25px; }
+        .about-text li { font-size: 1.05rem; line-height: 1.8; margin-bottom: 10px; color: var(--text-light); }
+        .about-image { flex-shrink: 0; width: 350px; height: 500px; border-radius: var(--border-radius); overflow: hidden; box-shadow: var(--shadow); }
+        .about-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .about-image:hover img { transform: scale(1.08); }
+
+        .footer { text-align: center; padding: 20px; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); font-size: 0.9rem; color: var(--text-light); margin-top: 40px; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeInUp 0.6s ease forwards; }
+        .delay-1 { animation-delay: 0.1s; opacity: 0; }
+
+        @media screen and (max-width: 1024px) {
+            .about-section { flex-direction: column; align-items: center; }
+            .about-image { width: 280px; height: 380px; }
+        }
+        @media screen and (max-width: 768px) {
+            .nav-links { position: fixed; top: 70px; left: 0; right: 0; background: rgba(255,255,255,0.98); flex-direction: column; align-items: center; padding: 20px 0; gap: 0; transform: translateY(-150%); transition: transform 0.3s ease; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+            .nav-links.active { transform: translateY(0); }
+            .nav-links li { width: 100%; text-align: center; }
+            .nav-links a { display: block; padding: 15px; border-radius: 0; }
+            .hamburger { display: flex; }
+            .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+            .hamburger.active span:nth-child(2) { opacity: 0; }
+            .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+            .page-title { font-size: 1.8rem; }
+            .about-text h3 { font-size: 1.2rem; }
+            .about-text p, .about-text li { font-size: 0.95rem; }
+        }
+        @media screen and (max-width: 480px) {
+            .about-image { width: 220px; height: 300px; }
+            .page-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="首页.html" class="logo">张悦</a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="首页.html">首页</a></li>
+                <li><a href="关于我.html" class="active">关于我</a></li>
+                <li><a href="精选作品.html">精选作品</a></li>
+                <li><a href="我的思考笔记.html">我的思考笔记</a></li>
+                <li><a href="联系我.html">联系我</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <h1 class="page-title fade-in">个人简介</h1>
+            <div class="about-section fade-in delay-1">
+                <div class="about-text">
+                    <h3>自我介绍</h3>
+                    <p>我叫张悦，来自山东文化艺术职业学校，是一名视觉传达与交互设计专业的大一学生。始终相信设计是理性逻辑与感性美学的交汇点。在探索用户体验与视觉叙事的平衡中，我擅长将复杂信息转化为直观的界面语言，用动态设计赋予品牌生命力。无论是通过用户研究挖掘需求痛点，还是运用原型工具构建流畅的交互流程，我都致力于创造兼具功能性与情感共鸣的设计方案。未来，我希望在数字产品设计领域深耕，用跨媒介的视觉语言连接人与技术，让设计成为解决问题的艺术。</p>
+                    <h3>个人荣誉</h3>
+                    <ol>
+                        <li>2025年，作品《敦煌数字洞窟——线上沉浸式展览平台》入选"中国数字文博优秀案例"，获省级数字创意类竞赛一等奖。</li>
+                        <li>2025年，主导设计的《Health+智能健康管理APP》获校级数字媒体设计大赛银奖，原型方案被本地健康科技公司采纳并进入开发阶段。</li>
+                    </ol>
+                </div>
+                <div class="about-image">
+                    <img src="./img/自己.jpg" alt="张悦的个人照片">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">&copy; 2026 张悦 · 视觉传达交互设计 | 山东文化艺术职业学院 · 作品集个人简介 | 保持创造，持续迭代</footer>
+
+    <script>
+        document.getElementById('hamburger').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+    </script>
+</body>
+</html>
